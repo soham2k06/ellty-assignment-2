@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ObjectId } from "mongoose";
 import jwt from "jsonwebtoken";
 import dbConnect from "@/lib/mongoose";
 import User from "@/models/user";
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
     if (!username || !password) {
       return NextResponse.json(
         { status: false, msg: "Username and password are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
     if (existingUser) {
       return NextResponse.json(
         { status: false, msg: "Username already exists" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -29,9 +30,9 @@ export async function POST(req: NextRequest) {
     await user.save();
 
     const token = jwt.sign(
-      { userId: user._id.toString(), username: user.username },
+      { userId: (user._id as ObjectId).toString(), username: user.username },
       JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     return NextResponse.json(
@@ -40,13 +41,13 @@ export async function POST(req: NextRequest) {
         data: { token: token },
         msg: "Account created successfully",
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error: any) {
     console.error("Signup error:", error);
     return NextResponse.json(
       { status: false, msg: "Failed to create account" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

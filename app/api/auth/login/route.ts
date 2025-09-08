@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ObjectId } from "mongoose";
 import jwt from "jsonwebtoken";
 import dbConnect from "@/lib/mongoose";
 import User from "@/models/user";
@@ -13,27 +14,27 @@ export async function POST(req: NextRequest) {
     if (!username || !password)
       return NextResponse.json(
         { status: false, msg: "Username and password are required" },
-        { status: 400 }
+        { status: 400 },
       );
     await dbConnect();
     const user = await User.findOne({ username });
     if (!user)
       return NextResponse.json(
         { status: false, msg: "Invalid credentials" },
-        { status: 401 }
+        { status: 401 },
       );
 
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid)
       return NextResponse.json(
         { status: false, msg: "Invalid credentials" },
-        { status: 401 }
+        { status: 401 },
       );
 
     const token = jwt.sign(
-      { userId: user._id.toString(), username: user.username },
+      { userId: (user._id as ObjectId).toString(), username: user.username },
       JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
     return NextResponse.json({
       status: true,
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
     console.error("Login error:", error);
     return NextResponse.json(
       { status: false, msg: "Login failed" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

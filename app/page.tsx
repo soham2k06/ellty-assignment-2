@@ -1,4 +1,4 @@
-import Cookies from "js-cookie";
+import { cookies } from "next/headers";
 import CreatePost from "@/components/post/create-post";
 import PostList from "@/components/post/post-list";
 import AppHeader from "@/components/layout/app-header";
@@ -7,7 +7,9 @@ import { axiosInstance } from "@/services/axios";
 export const revalidate = 60; // revalidate this page every 60 seconds
 
 export default async function NumberPostPage() {
-  const token = Cookies.get("user");
+  const cookieStore = await cookies();
+  const token = cookieStore.get("user")?.value;
+
   const posts = await axiosInstance.get("/post", {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -15,7 +17,7 @@ export default async function NumberPostPage() {
   return (
     <>
       <AppHeader />
-      <div className="max-w-2xl mx-auto mt-16">
+      <div className="mx-auto mt-16 max-w-2xl">
         <CreatePost />
         <PostList posts={posts.data.data ?? []} />
       </div>
