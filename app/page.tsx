@@ -17,7 +17,7 @@ export default async function NumberPostPage() {
   return (
     <>
       <AppHeader />
-      <div className="mx-auto mt-16 max-w-2xl">
+      <div className="mx-auto mt-16 max-w-2xl px-4">
         <CreatePost />
         <PostList posts={posts.data.data ?? []} />
       </div>
